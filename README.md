@@ -4,8 +4,6 @@
 
 
 
-
-https://wiki.archlinux.org/title/Iscsi-util-bin
 ---
 
 # iSCSI‑Util
