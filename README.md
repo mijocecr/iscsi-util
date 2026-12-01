@@ -1,8 +1,6 @@
 ---
 
-<img width="630" height="738" alt="image" src="https://github.com/user-attachments/assets/95c63e0f-19f3-4882-ba02-b0e73af482bd" />
-
-
+<img width="630" height="738" alt="Captura de pantalla_20261201_175051" src="https://github.com/user-attachments/assets/dcf7d566-321e-429f-bfa3-91dcaf2e9297" />
 
 ---
 
