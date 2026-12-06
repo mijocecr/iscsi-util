@@ -149,14 +149,14 @@ Project Status
 iSCSI‑Util is stable, safe, and suitable for production use in home servers, homelabs, and small office environments. 
 It focuses on reliability and does not modify any ISCSI settings outside the user’s explicit actions.
 
----
-
-
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/2e18bfa6-acbe-454d-b28c-2e644115d40b" />
-
-
 
 ---
+
+<img width="1376" height="768" alt="image" src="https://github.com/user-attachments/assets/f28ea584-7eff-4bfe-a962-ee7d6ed9e68f" />
+
+
+---
+
 Youtube Video
 ---
 **https://youtu.be/y89rcjFPikw**
