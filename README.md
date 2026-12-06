@@ -15,6 +15,13 @@ The goal of the project is to offer a reliable, easy‑to‑use utility that hel
 
 ---
 
+## Manuals
+
+- [User manual (English, PDF)](docs/ISCSI-Util-Manual-EN.pdf)
+- [Manual de uso (Español, PDF)](docs/ISCSI-Util-Manual.pdf)
+
+---
+
 ## Purpose
 
 iSCSI‑Util was created to address a common need: managing iSCSI targets and sessions in a way that is both straightforward and visually structured.  
