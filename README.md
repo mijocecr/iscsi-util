@@ -6,6 +6,11 @@
 
 # iSCSI‑Util
 
+[![Release](https://img.shields.io/github/v/release/mijocecr/iscsi-util?label=release)](https://github.com/mijocecr/iscsi-util/releases/latest)
+[![AUR](https://img.shields.io/aur/version/iscsi-util-bin?label=AUR)](https://aur.archlinux.org/packages/iscsi-util-bin)
+[![CI](https://github.com/mijocecr/iscsi-util/actions/workflows/ci.yml/badge.svg)](https://github.com/mijocecr/iscsi-util/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mijocecr/iscsi-util)](LICENSE)
+
 ISCSI -> (Internet Small Computer System Interface)
 
 iSCSI‑Util is a graphical application designed to simplify the management of iSCSI connections on Linux systems.  

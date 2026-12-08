@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            ISCSI-Util/ISCSI-Util.csproj
+            ISCSI-Util.Tests/ISCSI-Util.Tests.csproj
+
+      - name: Restore
+        run: dotnet restore ISCSI-Util.sln
+
+      - name: Build (Release)
+        run: dotnet build ISCSI-Util.sln -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test ISCSI-Util.sln -c Release --no-build --logger "console;verbosity=normal"
