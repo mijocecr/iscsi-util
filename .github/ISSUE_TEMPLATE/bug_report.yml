@@ -12,7 +12,7 @@ body:
     attributes:
       label: iSCSI-Util version
       description: Shown in the title bar, the CLI, or the release you downloaded.
-      placeholder: "5.2.2"
+      placeholder: "5.2.3"
     validations:
       required: true
   - type: input

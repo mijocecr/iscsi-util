@@ -2,6 +2,27 @@
 
 All notable changes to iSCSI-Util are documented in this file.
 
+## [5.2.3] - 2026-12-09
+
+### Fixed
+
+- The main window is resizable again, so HiDPI font scaling no longer clips the
+  interface. The fixed maximum size and the disabled resize handle were removed.
+
+### Changed
+
+- The desktop entry now uses the `System` category and advertises keywords for
+  iSCSI, SAN, targets, LUNs and CHAP.
+- Added CI, security and contribution documentation, issue templates and a pull
+  request template.
+- IDE project files are no longer tracked.
+
+## [5.2.2] - 2026-12-08
+
+### Changed
+
+- The loading dialog now uses the same borderless card as RAID-Util.
+
 ## [5.2.1] - 2026-11-21
 
 ### Fixed
