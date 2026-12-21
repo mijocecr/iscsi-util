@@ -34,6 +34,7 @@ public partial class ConfigWindow : Window
         BtnBrowseMount.Click += OnBrowseMount;
         BtnBrowseLog.Click += OnBrowseLog;
         BtnCleanGhosts.Click += OnCleanGhosts;
+        BtnAbout.Click += OnAbout;
         BtnSave.Click += OnSave;
         BtnCancel.Click += (_, _) => Close(false);
     }
@@ -71,6 +72,12 @@ public partial class ConfigWindow : Window
         var result = await PickFolderAsync("Select log path");
         if (!string.IsNullOrWhiteSpace(result))
             LogPathBox.Text = result;
+    }
+
+    private async void OnAbout(object? sender, RoutedEventArgs e)
+    {
+        // Read-only window: opening it must not change or close the settings.
+        await new AboutDialog().ShowDialog(this);
     }
 
     private async Task<string?> PickFolderAsync(string title)

@@ -1,0 +1,119 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ISCSI_Util.Views.AboutDialog"
+        Width="520" Height="470"
+        MinWidth="460" MinHeight="420"
+        Title="About iSCSI-Util"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        Background="{DynamicResource SteamBackground}"
+        Foreground="{DynamicResource SteamText}"
+        KeyDown="OnWindowKeyDown">
+
+    <Border Padding="14"
+            Background="{DynamicResource SteamBackground}"
+            BorderBrush="{DynamicResource SteamBorderStrong}"
+            BorderThickness="1.4"
+            CornerRadius="10">
+
+        <DockPanel LastChildFill="True">
+
+            <StackPanel DockPanel.Dock="Bottom"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,14,0,0">
+                <Button Content="Close"
+                        Width="110"
+                        HorizontalContentAlignment="Center"
+                        Classes="SteamButtonAccent"
+                        Click="OnClose"/>
+            </StackPanel>
+
+            <StackPanel Spacing="12">
+
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Image Source="/Assets/Icons/icon.png"
+                           Width="64" Height="64"
+                           Stretch="Uniform"/>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="iSCSI-Util"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SteamBlue}"/>
+                        <TextBlock x:Name="VersionText"
+                                   Text="Version"
+                                   FontSize="13"
+                                   Opacity="0.8"
+                                   Foreground="{DynamicResource SteamText}"/>
+                        <TextBlock Text="Manage iSCSI targets and sessions on Linux"
+                                   FontSize="12"
+                                   Opacity="0.7"
+                                   Foreground="{DynamicResource SteamText}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock TextWrapping="Wrap"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource SteamText}"
+                           Text="iSCSI-Util discovers targets, establishes and monitors sessions, configures authentication and reviews system activity through a clear graphical interface, without requiring direct command-line use."/>
+
+                <Border Background="{DynamicResource SteamBackground}"
+                        BorderBrush="{DynamicResource SteamBorderStrong}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,8">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnDefinitions="100,*"
+                          RowSpacing="6">
+
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="Author"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.75"
+                                   Foreground="{DynamicResource SteamText}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                   Text="Miguel Cerrato"
+                                   Foreground="{DynamicResource SteamText}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                   Text="License"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.75"
+                                   Foreground="{DynamicResource SteamText}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1"
+                                   Text="MIT"
+                                   Foreground="{DynamicResource SteamText}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   Text="Runtime"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.75"
+                                   Foreground="{DynamicResource SteamText}"/>
+                        <TextBlock x:Name="RuntimeText"
+                                   Grid.Row="2" Grid.Column="1"
+                                   Text=""
+                                   Foreground="{DynamicResource SteamText}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0"
+                                   Text="Project"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.75"
+                                   Foreground="{DynamicResource SteamText}"/>
+                        <SelectableTextBlock Grid.Row="3" Grid.Column="1"
+                                             Text="https://github.com/mijocecr/iscsi-util"
+                                             Foreground="{DynamicResource SteamText}"
+                                             TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="User manuals and documentation are available in the project repository and in the installed docs directory."
+                           TextWrapping="Wrap"
+                           FontSize="11.5"
+                           Opacity="0.7"
+                           Foreground="{DynamicResource SteamText}"/>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>
