@@ -777,7 +777,9 @@ namespace ISCSI_Util.Views
                 // antes de declarar el estado como desconocido.
                 if (v4.ExitCode != 0 && v6.ExitCode != 0)
                 {
-                    bool dotnetConnected = HasDefaultRouteViaDotNet();
+                    // NetworkInterface.GetAllNetworkInterfaces() puede tardar
+                    // cientos de ms; no debe ejecutarse en el hilo de UI.
+                    bool dotnetConnected = await Task.Run(HasDefaultRouteViaDotNet);
 
                     SetIndicator(IconNetwork, TxtNetwork,
                         dotnetConnected ? "Connected" : "Unknown",
@@ -857,7 +859,8 @@ namespace ISCSI_Util.Views
             {
                 // /proc/uptime no depende de `uptime` (util-linux) ni del idioma,
                 // y está disponible en cualquier Linux moderno.
-                var seconds = ParseUpSeconds(ReadProcValue("/proc/uptime"));
+                var uptime = await Task.Run(() => ReadProcValue("/proc/uptime"));
+                var seconds = ParseUpSeconds(uptime);
                 if (seconds is not null)
                 {
                     TxtUptime.Text = FormatUptime(seconds);
@@ -895,7 +898,7 @@ namespace ISCSI_Util.Views
                 // /proc/sys/kernel/hostname refleja el nombre real en caliente y
                 // no requiere net-tools (`hostname`), que falta en muchas
                 // distribuciones mínimas modernas.
-                var name = ReadProcValue("/proc/sys/kernel/hostname");
+                var name = await Task.Run(() => ReadProcValue("/proc/sys/kernel/hostname"));
 
                 if (string.IsNullOrEmpty(name))
                 {
@@ -931,7 +934,7 @@ namespace ISCSI_Util.Views
                 {
                     // `iproute2` puede no estar instalado en distribuciones
                     // mínimas; en ese caso se consulta el propio sistema.
-                    address = SelectPrimaryIpAddressFromDotNet();
+                    address = await Task.Run(SelectPrimaryIpAddressFromDotNet);
                 }
 
                 TxtIpAddress.Text = address;

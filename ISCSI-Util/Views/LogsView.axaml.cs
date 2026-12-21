@@ -1,130 +1,125 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Text.RegularExpressions;
-using Avalonia;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Media;
+using Avalonia.Interactivity;
+using ISCSI_Util.Helpers;
 using ISCSI_Util.Services;
 
 namespace ISCSI_Util.Views
 {
     public partial class LogsView : UserControl
     {
+        // El journal puede crecer mucho: leerlo y esperar a journalctl en el
+        // hilo de UI congelaba la ventana al abrir la pestaña o al refrescar.
+        private int _loadGeneration;
+
         public LogsView()
         {
             InitializeComponent();
-            LoadLog();
+            _ = LoadLogAsync();
 
-            BtnRefresh.Click += (_, _) => LoadLog();
+            BtnRefresh.Click += async (_, _) => await LoadLogAsync();
 
             // ============================================================
             //  ABRE EL ARCHIVO DE LOG O EL JOURNAL EN MODO GRÁFICO
             // ============================================================
-            BtnCopy.Click += (_, _) =>
-            {
-                string appLog = Path.Combine(ConfigManager.LogPath, "iscsi-util.log");
+            BtnCopy.Click += OnCopy;
+        }
 
-                if (File.Exists(appLog))
+        private async void OnCopy(object? sender, RoutedEventArgs e)
+        {
+            string appLog = Path.Combine(ConfigManager.LogPath, "iscsi-util.log");
+
+            if (File.Exists(appLog))
+            {
+                // Abrir el archivo con el editor predeterminado del sistema.
+                OpenExternally(appLog);
+                return;
+            }
+
+            // Si no existe el log del programa, volcamos journalctl a un
+            // archivo temporal y lo abrimos en el editor predeterminado.
+            try
+            {
+                string tempLog = Path.Combine(Path.GetTempPath(), "iscsi-system.log");
+
+                await Task.Run(async () =>
                 {
-                    // Abrir el archivo con el editor predeterminado del sistema
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "bash",
+                        Arguments = $"-c \"journalctl -u iscsid --no-pager -n 200 > '{tempLog}'\"",
+                        UseShellExecute = false
+                    };
+
+                    using var process = Process.Start(psi);
+                    if (process is not null)
+                    {
+                        await process.WaitForExitAsync();
+                    }
+                });
+
+                if (File.Exists(tempLog))
+                {
+                    OpenExternally(tempLog);
+                }
+            }
+            catch
+            {
+                // Fallback por si falla el volcado.
+                try
+                {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = appLog,
+                        FileName = "xterm",
+                        Arguments = "-e \"journalctl -u iscsid | less\"",
                         UseShellExecute = true
                     });
                 }
-                else
+                catch
                 {
-                    // Si no existe el log del programa, volcamos journalctl a un archivo temporal 
-                    // y lo abrimos para que se muestre en el editor gráfico predeterminado.
-                    try
-                    {
-                        string tempLog = Path.Combine(Path.GetTempPath(), "iscsi-system.log");
-                        
-                        var psi = new ProcessStartInfo
-                        {
-                            FileName = "bash",
-                            Arguments = $"-c \"journalctl -u iscsid --no-pager -n 200 > '{tempLog}'\"",
-                            UseShellExecute = false
-                        };
-                        
-                        var p = Process.Start(psi);
-                        p?.WaitForExit();
-
-                        if (File.Exists(tempLog))
-                        {
-                            Process.Start(new ProcessStartInfo
-                            {
-                                FileName = tempLog,
-                                UseShellExecute = true
-                            });
-                        }
-                    }
-                    catch
-                    {
-                        // Fallback por si falla el volcado
-                        Process.Start(new ProcessStartInfo
-                        {
-                            FileName = "xterm",
-                            Arguments = "-e \"journalctl -u iscsid | less\"",
-                            UseShellExecute = true
-                        });
-                    }
+                    // Sin terminal gráfico no hay nada más que hacer.
                 }
-            };
+            }
         }
+
+        private static void OpenExternally(string path) =>
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true
+            });
 
         // ============================================================
         //  CARGAR LOG (PRIMERO LOG DEL PROGRAMA, LUEGO JOURNAL)
         // ============================================================
-        private void LoadLog()
+        private async Task LoadLogAsync()
         {
+            int generation = Interlocked.Increment(ref _loadGeneration);
+
             try
             {
+                // La lectura del archivo y el journal van en un worker; las
+                // asignaciones a LogText se hacen en la continuación de UI.
                 string appLog = Path.Combine(ConfigManager.LogPath, "iscsi-util.log");
+                string? content = await LogReader.ReadApplicationLogAsync(appLog);
 
-                // 1) Intentar leer el log del programa
-                if (File.Exists(appLog))
+                if (generation != _loadGeneration)
+                    return;
+
+                if (!string.IsNullOrWhiteSpace(content))
                 {
-                    string content = File.ReadAllText(appLog);
-
-                    if (!string.IsNullOrWhiteSpace(content))
-                    {
-                        LogText.Text = content;
-                        return;
-                    }
+                    LogText.Text = content;
+                    return;
                 }
 
-                // 2) Si no hay log del programa, cargar journalctl
-                LoadSystemLog();
-            }
-            catch
-            {
-                LogText.Text = "Unable to read application logs.";
-            }
-        }
+                string output = await LogReader.ReadSystemLogAsync();
 
-        // ============================================================
-        //  CARGAR LOG DEL SISTEMA (journalctl)
-        // ============================================================
-        private void LoadSystemLog()
-        {
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "bash",
-                    Arguments = "-c \"journalctl -u iscsid --no-pager --output=short\"",
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false
-                };
-
-                var p = Process.Start(psi);
-                string output = p!.StandardOutput.ReadToEnd();
-                p.WaitForExit();
+                if (generation != _loadGeneration)
+                    return;
 
                 if (string.IsNullOrWhiteSpace(output))
                 {
@@ -132,7 +127,7 @@ namespace ISCSI_Util.Views
                     return;
                 }
 
-                var filtered = FiltrarLineasUtiles(output);
+                var filtered = LogReader.FilterUsefulLines(output);
 
                 LogText.Text = string.IsNullOrWhiteSpace(filtered)
                     ? "No relevant iSCSI events found."
@@ -140,59 +135,10 @@ namespace ISCSI_Util.Views
             }
             catch
             {
-                LogText.Text = "Unable to read system logs.";
+                if (generation == _loadGeneration)
+                    LogText.Text = "Unable to read application logs.";
             }
         }
 
-        // ============================================================
-        //  FILTRADO DE LÍNEAS ÚTILES
-        // ============================================================
-        private string FiltrarLineasUtiles(string log)
-        {
-            var lines = log.Split('\n');
-            var result = new List<string>();
-
-            foreach (var line in lines)
-            {
-                string l = line.ToLowerInvariant();
-
-                // Errores
-                if (l.Contains("error") || l.Contains("failed") || l.Contains("authentication"))
-                {
-                    result.Add(line);
-                    continue;
-                }
-
-                // Warnings
-                if (l.Contains("warn"))
-                {
-                    result.Add(line);
-                    continue;
-                }
-
-                // Login / Logout
-                if (l.Contains("login") || l.Contains("logout"))
-                {
-                    result.Add(line);
-                    continue;
-                }
-
-                // Asignación de dispositivos
-                if (Regex.IsMatch(l, @"sd[a-z]\d?") || l.Contains("scsi"))
-                {
-                    result.Add(line);
-                    continue;
-                }
-
-                // Problemas del kernel relacionados con iSCSI
-                if (l.Contains("transport") || l.Contains("connection") || l.Contains("timeout"))
-                {
-                    result.Add(line);
-                    continue;
-                }
-            }
-
-            return string.Join("\n", result);
-        }
     }
 }

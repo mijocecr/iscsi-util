@@ -173,11 +173,14 @@ public partial class MainWindow : Window
             StringComparer.OrdinalIgnoreCase);
 
         // Verificamos si open-iscsi / iscsid está instalado en el sistema
-        // (inspeccionando binarios y unidad, sin depender del idioma).
-        if (!IscsiEnvironment.IsOpenIscsiInstalled())
+        // (inspeccionando binarios y unidad, sin depender del idioma). La
+        // inspección ejecuta varios comandos de shell: va en un worker para no
+        // congelar el hilo de UI.
+        var environmentProbe = await EnvironmentProbesAsync.InspectIscsiAsync();
+        if (!IscsiEnvironment.IsOpenIscsiInstalled(environmentProbe))
         {
             LogService.Error("[MAIN] open-iscsi is not installed on this system.");
-            await MostrarOpenIscsiFaltanteAsync();
+            await MostrarOpenIscsiFaltanteAsync(environmentProbe);
             return false;
         }
 
@@ -247,11 +250,13 @@ public partial class MainWindow : Window
     // ============================================================
     // DIÁLOGO: open-iscsi NO INSTALADO
     // ============================================================
-    private async Task MostrarOpenIscsiFaltanteAsync()
+    private async Task MostrarOpenIscsiFaltanteAsync(IscsiEnvironment.Probe probe)
     {
         LogService.Debug("[MAIN] Showing open-iscsi missing dialog...");
 
-        var dialog = new IscsiMissingWindow(IscsiEnvironment.Inspect());
+        // Reutilizamos la sonda ya recogida: volver a inspeccionaría el sistema
+        // cinco veces más en el hilo de UI.
+        var dialog = new IscsiMissingWindow(probe);
         await dialog.ShowDialog(this);
     }
 

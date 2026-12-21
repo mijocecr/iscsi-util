@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Threading;
 using ISCSI_Util.Views;
 
 namespace ISCSI_Util.Services;
@@ -22,15 +23,21 @@ public static class LoadingService
         lock (Sync)
         {
             _references++;
-
-            if (_dialog == null)
-            {
-                _dialog = new LoadingDialog(message);
-                _dialog.Show();
-            }
-
-            _dialog.SetMessage(message);
         }
+
+        OnUiThread(() =>
+        {
+            lock (Sync)
+            {
+                if (_dialog == null)
+                {
+                    _dialog = new LoadingDialog(message);
+                    _dialog.Show();
+                }
+
+                _dialog.SetMessage(message);
+            }
+        });
 
         return new LoadingScope(Release);
     }
@@ -39,26 +46,44 @@ public static class LoadingService
     /// Actualiza el texto del diálogo activo sin abrir otro. Si no hay ningún
     /// scope en curso, no hace nada.
     /// </summary>
-    public static void SetMessage(string message)
-    {
-        lock (Sync)
+    public static void SetMessage(string message) =>
+        OnUiThread(() =>
         {
-            _dialog?.SetMessage(message);
-        }
-    }
+            lock (Sync)
+            {
+                _dialog?.SetMessage(message);
+            }
+        });
 
-    private static void Release()
-    {
-        lock (Sync)
+    private static void Release() =>
+        OnUiThread(() =>
         {
-            if (_references > 0)
-                _references--;
+            lock (Sync)
+            {
+                if (_references > 0)
+                    _references--;
 
-            if (_references > 0)
-                return;
+                if (_references > 0)
+                    return;
 
-            _dialog?.Close();
-            _dialog = null;
+                _dialog?.Close();
+                _dialog = null;
+            }
+        });
+
+    /// <summary>
+    /// Crear, mostrar y mutar ventanas solo es seguro en el dispatcher de
+    /// Avalonia. Los llamadores pueden estar en un worker; centralizarlo aquí
+    /// evita que un futuro ConfigureAwait(false) mute controles fuera de la UI.
+    /// </summary>
+    private static void OnUiThread(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            action();
+            return;
         }
+
+        Dispatcher.UIThread.InvokeAsync(action).GetAwaiter().GetResult();
     }
 }
