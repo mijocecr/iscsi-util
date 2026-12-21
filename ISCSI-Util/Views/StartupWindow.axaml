@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ISCSI_Util.Views.StartupWindow"
+        Width="380"
+        Height="180"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Title="iSCSI-Util"
+        Background="{DynamicResource SteamBackground}"
+        Foreground="{DynamicResource SteamText}">
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="14">
+        <TextBlock Text="Starting iSCSI-Util"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"/>
+        <TextBlock Text="Checking system requirements..."
+                   HorizontalAlignment="Center"/>
+        <ProgressBar Width="300" IsIndeterminate="True"/>
+    </StackPanel>
+</Window>

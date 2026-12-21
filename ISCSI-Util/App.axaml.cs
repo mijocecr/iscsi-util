@@ -51,11 +51,13 @@ public partial class App : Application
             // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
             DisableAvaloniaDataAnnotationValidation();
 
-            // Las sondas de entorno ejecutan varios comandos de shell. Van en un
-            // worker para que el hilo de UI quede libre mientras se comprueba
-            // open-iscsi y sudo; la ventana se asigna antes de completar la
-            // inicialización del lifecycle de Avalonia.
-            _ = InitializeDesktopAsync(desktop, base.OnFrameworkInitializationCompleted);
+            var startupWindow = new StartupWindow();
+            desktop.MainWindow = startupWindow;
+            base.OnFrameworkInitializationCompleted();
+
+            // Las sondas pueden tardar varios segundos. La ventana inicial se
+            // muestra antes de ejecutarlas para que el arranque no parezca bloqueado.
+            _ = InitializeDesktopAsync(desktop, startupWindow);
             return;
         }
 
@@ -64,7 +66,7 @@ public partial class App : Application
 
     private static async Task InitializeDesktopAsync(
         IClassicDesktopStyleApplicationLifetime desktop,
-        Action completeInitialization)
+        StartupWindow startupWindow)
     {
         try
         {
@@ -76,9 +78,12 @@ public partial class App : Application
             if (!IscsiEnvironment.IsOpenIscsiInstalled(iscsiProbe))
             {
                 LogService.Write("[APP] open-iscsi is not installed; showing installation notice.");
-                desktop.MainWindow = new IscsiMissingWindow(iscsiProbe);
-                desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
-                completeInitialization();
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                    ReplaceStartupWindow(
+                        desktop,
+                        startupWindow,
+                        new IscsiMissingWindow(iscsiProbe),
+                        ShutdownMode.OnMainWindowClose));
                 return;
             }
 
@@ -89,16 +94,24 @@ public partial class App : Application
             if (!userHasSudo)
             {
                 LogService.Write("[APP] Current user cannot run sudo; showing privileges notice.");
-                desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
-                desktop.MainWindow = new SudoRequiredWindow(
-                    () => new MainWindow { DataContext = new MainWindow() }.Show());
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                    ReplaceStartupWindow(
+                        desktop,
+                        startupWindow,
+                        new SudoRequiredWindow(
+                            () => new MainWindow { DataContext = new MainWindow() }.Show()),
+                        ShutdownMode.OnLastWindowClose));
             }
             else
             {
-                desktop.MainWindow = new MainWindow
-                {
-                    DataContext = new MainWindow(),
-                };
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                    ReplaceStartupWindow(
+                        desktop,
+                        startupWindow,
+                        new MainWindow
+                        {
+                            DataContext = new MainWindow(),
+                        }));
             }
         }
         catch (Exception ex)
@@ -106,13 +119,29 @@ public partial class App : Application
             // Una sonda fallida no debe impedir el arranque: se registra y se
             // abre la ventana normal para que el usuario pueda diagnosticar.
             LogService.Error($"[APP] Startup probe failed: {ex.Message}");
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainWindow(),
-            };
+            await Dispatcher.UIThread.InvokeAsync(() =>
+                ReplaceStartupWindow(
+                    desktop,
+                    startupWindow,
+                    new MainWindow
+                    {
+                        DataContext = new MainWindow(),
+                    }));
         }
+    }
 
-        completeInitialization();
+    private static void ReplaceStartupWindow(
+        IClassicDesktopStyleApplicationLifetime desktop,
+        StartupWindow startupWindow,
+        Window nextWindow,
+        ShutdownMode? shutdownMode = null)
+    {
+        if (shutdownMode.HasValue)
+            desktop.ShutdownMode = shutdownMode.Value;
+
+        desktop.MainWindow = nextWindow;
+        nextWindow.Show();
+        startupWindow.Close();
     }
 
     /// <summary>
