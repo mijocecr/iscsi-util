@@ -34,7 +34,15 @@
     <category>Utility</category>
   </categories>
 
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/mijocecr/iscsi-util/master/packaging/iscsi-util.png</image>
+      <caption>iSCSI Util main window</caption>
+    </screenshot>
+  </screenshots>
+
   <releases>
+    <release version="5.2.4" date="2026-12-21"/>
     <release version="5.2.3" date="2026-12-09"/>
     <release version="5.2.2" date="2026-12-08"/>
     <release version="5.2.1" date="2026-11-21"/>
