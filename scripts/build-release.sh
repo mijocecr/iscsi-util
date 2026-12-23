@@ -123,7 +123,7 @@ if [[ -n "${APPIMAGETOOL:-}" ]]; then
     cp "$ROOT/packaging/AppRun" "$APPDIR/AppRun"
     # The AppImage names the desktop file after its reverse-DNS component id.
     # appimagetool looks for the AppStream metadata in
-    # usr/share/metainfo/<desktop-basename>.appdata.xml, and appstreamcli
+    # usr/share/metainfo/<desktop-basename>.metainfo.xml, and appstreamcli
     # requires that file to be named after the component id, so both names must
     # match. The AUR tarball keeps the plain "iscsi-util.desktop" name.
     cp "$ROOT/packaging/iscsi-util.desktop" "$APPDIR/io.github.mijocecr.IscsiUtil.desktop"
@@ -131,7 +131,7 @@ if [[ -n "${APPIMAGETOOL:-}" ]]; then
     cp "$ROOT/packaging/iscsi-util.png" "$APPDIR/iscsi-util.png"
     cp "$ROOT/packaging/iscsi-util.png" "$APPDIR/usr/share/icons/hicolor/1024x1024/apps/iscsi-util.png"
     install -Dm644 "$ROOT/packaging/io.github.mijocecr.IscsiUtil.metainfo.xml" \
-        "$APPDIR/usr/share/metainfo/io.github.mijocecr.IscsiUtil.appdata.xml"
+        "$APPDIR/usr/share/metainfo/io.github.mijocecr.IscsiUtil.metainfo.xml"
     ln -sf iscsi-util.png "$APPDIR/.DirIcon"
     chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/ISCSI-Util"
     # The publish output marks some files as executable only for the owner
